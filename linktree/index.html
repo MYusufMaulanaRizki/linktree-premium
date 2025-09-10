@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Linktreeucup</title>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root{
+      /* 5) Tema Personal – ganti warna brand di sini */
+      --brand:#6C5CE7;          /* utama */
+      --brand-2:#00D4FF;        /* aksen */
+      --bg1:#0f1021;            /* gelap */
+      --bg2:#24243e;            /* gradasi */
+      --txt:#ffffff;            /* teks */
+      --muted:#c9c9c9;          /* teks sekunder */
+      --surface:rgba(255,255,255,.08);
+      --surface-2:rgba(255,255,255,.15);
+      --shadow:0 20px 60px rgba(0,0,0,.35);
+    }
+    body.light{
+      --bg1:#f1f5ff; --bg2:#ffffff; --txt:#111827; --muted:#4b5563; 
+      --surface:rgba(17,24,39,.06); --surface-2:rgba(17,24,39,.08);
+      --shadow:0 18px 40px rgba(17,24,39,.12);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu; color:var(--txt); 
+      background: radial-gradient(1200px 900px at 20% -10%, rgba(108,92,231,.35), transparent),
+                  radial-gradient(1000px 700px at 120% 0%, rgba(0,212,255,.25), transparent),
+                  linear-gradient(120deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* 3) Background Particles */
+    #particles{position:fixed; inset:0; z-index:-1;}
+
+    /* 10) Loading Screen */
+    #loading{
+      position:fixed; inset:0; background:linear-gradient(120deg, var(--bg1), var(--bg2));
+      display:flex; align-items:center; justify-content:center; gap:14px; flex-direction:column; z-index:9999;
+    }
+    .spinner{width:56px; height:56px; border-radius:50%; border:4px solid var(--surface-2); border-top-color:var(--brand); animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .container{max-width:860px; margin:0 auto; padding:28px;}
+
+    /* Card utama */
+    .card{backdrop-filter:blur(16px); background:var(--surface); border:1px solid var(--surface-2); border-radius:28px; box-shadow:var(--shadow); padding:28px;}
+
+    /* 11) Avatar + glow */
+    .avatar{width:120px; height:120px; border-radius:50%; border:3px solid rgba(255,255,255,.7); box-shadow:0 0 0 6px rgba(108,92,231,.25),0 0 60px rgba(0,212,255,.25); object-fit:cover}
+
+    .center{text-align:center}
+    .name{font-size:28px; font-weight:700; margin:12px 0 6px}
+    .bio{margin:0; color:var(--muted)}
+
+    /* 2) Animasi tombol + hover glow */
+    .links{display:grid; gap:12px; margin:22px 0}
+    .btn{
+      display:flex; align-items:center; gap:12px; justify-content:center; text-decoration:none; color:var(--txt); font-weight:600; padding:14px 18px; border-radius:16px;
+      background:linear-gradient(180deg, var(--surface-2), transparent); border:1px solid var(--surface-2); position:relative; overflow:hidden; transition:.28s ease;
+    }
+    .btn:hover{transform:translateY(-2px) scale(1.02); box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .btn::after{content:""; position:absolute; inset:auto -40% -60% -40%; height:140%; background:radial-gradient(40% 40% at 50% 50%, rgba(255,255,255,.16), transparent); transform:translateY(40%); transition:.35s}
+    .btn:hover::after{transform:translateY(0%)}
+    .badge{margin-left:8px; font-size:12px; padding:2px 8px; border-radius:999px; background:rgba(108,92,231,.22); border:1px solid rgba(108,92,231,.45)}
+
+    .toolbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px}
+    .chip{display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:var(--surface); border:1px solid var(--surface-2); cursor:pointer; transition:.25s}
+    .chip:hover{transform:translateY(-1px)}
+
+    .grid{display:grid; gap:18px}
+    @media(min-width:900px){
+      .grid{grid-template-columns:1.2fr .8fr}
+    }
+
+    /* 14) Testimonial slider */
+    .slider{position:relative; overflow:hidden; border-radius:20px; background:var(--surface); border:1px solid var(--surface-2)}
+    .slides{display:flex; transition:transform .5s ease}
+    .slide{min-width:100%; padding:18px}
+    .quote{font-size:16px}
+    .author{margin-top:10px; color:var(--muted)}
+    .nav{position:absolute; inset:auto 12px 12px auto; display:flex; gap:8px}
+    .nav button{all:unset; cursor:pointer; padding:8px 10px; border-radius:10px; background:var(--surface-2)}
+
+    /* 19) Galeri */
+    .gallery{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+    .gallery img{width:100%; height:100px; object-fit:cover; border-radius:12px; cursor:pointer; transition:.25s}
+    .gallery img:hover{transform:scale(1.03)}
+    .lightbox{position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center}
+    .lightbox img{max-width:90%; max-height:86%; border-radius:12px; box-shadow:var(--shadow)}
+
+    /* 16) Form mini */
+    form{display:grid; gap:10px}
+    input,textarea,select{background:transparent; color:var(--txt); border:1px solid var(--surface-2); padding:10px 12px; border-radius:12px; outline:none}
+    input::placeholder, textarea::placeholder{color:var(--muted)}
+    .submit{background:linear-gradient(90deg, var(--brand), var(--brand-2)); border:none; color:#fff; font-weight:700; cursor:pointer}
+
+    /* 20) Mini AI Chatbot */
+    .chat{background:var(--surface); border:1px solid var(--surface-2); border-radius:18px; padding:14px; height:280px; display:flex; flex-direction:column}
+    .chat-log{flex:1; overflow:auto; display:grid; gap:8px; padding-right:6px}
+    .msg{padding:10px 12px; border-radius:12px; max-width:80%}
+    .me{justify-self:end; background:rgba(0,212,255,.2); border:1px solid rgba(0,212,255,.4)}
+    .bot{justify-self:start; background:rgba(108,92,231,.2); border:1px solid rgba(108,92,231,.4)}
+    .chat-input{display:flex; gap:8px; margin-top:10px}
+    .chat-input input{flex:1}
+
+    /* Cards minor */
+    .section{background:var(--surface); border:1px solid var(--surface-2); border-radius:20px; padding:18px}
+
+    /* Footer */
+    .footer{margin:22px 0 10px; color:var(--muted); font-size:12px; text-align:center}
+
+    /* Tiny util */
+    .hidden{display:none}
+  </style>
+</head>
+<body class="light">
+  <!-- 10) Loading Screen -->
+  <div id="loading">
+    <div class="spinner"></div>
+    <div>Memuat pengalaman keren…</div>
+  </div>
+
+  <!-- 3) Background Particles Canvas -->
+  <canvas id="particles"></canvas>
+
+  <div class="container">
+    <div class="card">
+      <div class="center">
+        <img class="avatar" src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?q=80&w=400&auto=format&fit=crop" alt="Foto Akang"/>
+        <div class="name">M Yusuf Maulana Rizki</div>
+        <p class="bio">Edu-creator • Developer • Matematika • 🚀 Selamat datang di Link Hub saya</p>
+        <div class="toolbar">
+          <!-- 1)  Dark/Light Toggle -->
+          <button id="modeToggle" class="chip"><i class="ri-sun-fill" id="modeIcon"></i> Mode</button>
+          <!-- 9) QR Code generator trigger -->
+          <button id="qrOpen" class="chip"><i class="ri-qr-code-line"></i> QR untuk tautan</button>
+          <!-- 6) Stats klik -->
+          <button id="statsOpen" class="chip"><i class="ri-bar-chart-2-fill"></i> Statistik Klik</button>
+          <!-- 8) Music player pop -->
+          <button id="musicOpen" class="chip"><i class="ri-music-2-fill"></i> Pemutar Musik</button>
+        </div>
+      </div>
+
+      <!-- 12) Ikon sosial + 2) hover glow + 6) badge hit counter -->
+      <div class="links" id="linkList">
+        <a class="btn" data-key="instagram" href="https://instagram.com/maull.anaaa" target="_blank"><i class="ri-instagram-fill"></i> Instagram <span class="badge" id="count-instagram">0</span></a>
+        <a class="btn" data-key="youtube" href="https://youtube.com/yusufmaulana5202" target="_blank"><i class="ri-youtube-fill"></i> YouTube <span class="badge" id="count-youtube">0</span></a>
+        <a class="btn" data-key="tiktok" href="https://tiktok.com/@maull.anaaa" target="_blank"><i class="ri-tiktok-fill"></i> TikTok <span class="badge" id="count-tiktok">0</span></a>
+        <a class="btn" data-key="github" href="https://github.com/MYusufMaulanaRizki" target="_blank"><i class="ri-github-fill"></i> GitHub <span class="badge" id="count-github">0</span></a>
+        <a class="btn" data-key="whatsapp" href="https://wa.me/6281288180321" target="_blank"><i class="ri-whatsapp-fill"></i> WhatsApp <span class="badge" id="count-whatsapp">0</span></a>
+        <a class="btn" data-key="website" href="https://uj-snack.netlify.app" target="_blank"><i class="ri-global-line"></i> Website <span class="badge" id="count-website">0</span></a>
+      </div>
+
+      <div class="grid">
+        <!-- 14) Testimoni -->
+        <div class="section">
+          <h3>Testimoni</h3>
+          <div class="slider" id="testi">
+            <div class="slides" id="slides">
+              <div class="slide">
+                <div class="quote">“Pelayanan cepat, desain bersih, dan link rapi. Rekomen!”</div>
+                <div class="author">— Rani, Content Creator</div>
+              </div>
+              <div class="slide">
+                <div class="quote">“Linktree custom ini beneran beda. Tema bisa disesuaikan brand.”</div>
+                <div class="author">— Dimas, UMKM Owner</div>
+              </div>
+              <div class="slide">
+                <div class="quote">“Fitur statistik kliknya membantu analisa traffic.”</div>
+                <div class="author">— Sinta, Marketer</div>
+              </div>
+            </div>
+            <div class="nav">
+              <button id="prev"><i class="ri-arrow-left-s-line"></i></button>
+              <button id="next"><i class="ri-arrow-right-s-line"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 19) Galeri mini -->
+        <div class="section">
+          <h3>Galeri Projek</h3>
+          <div class="gallery" id="gallery">
+            <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=400&auto=format&fit=crop" alt="Project 1">
+            <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=400&auto=format&fit=crop" alt="Project 2">
+            <img src="https://images.unsplash.com/photo-1504805572947-34fad45aed93?q=80&w=400&auto=format&fit=crop" alt="Project 3">
+            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=400&auto=format&fit=crop" alt="Project 4">
+            <img src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=400&auto=format&fit=crop" alt="Project 5">
+            <img src="https://images.unsplash.com/photo-1472289065668-ce650ac443d2?q=80&w=400&auto=format&fit=crop" alt="Project 6">
+          </div>
+        </div>
+
+        <!-- 16) Form singkat + 17) WA auto + 18) Countdown event -->
+        <div class="section">
+          <h3>Formulir Singkat</h3>
+          <form id="miniForm">
+            <input name="nama" placeholder="Nama" required>
+            <input name="email" type="email" placeholder="Email" required>
+            <select name="tujuan" required>
+              <option value="" disabled selected>Pilih Keperluan</option>
+              <option>Kolaborasi</option>
+              <option>Pesan Jasa</option>
+              <option>Kerja Sama Brand</option>
+            </select>
+            <textarea name="pesan" rows="3" placeholder="Pesan singkat…"></textarea>
+            <button class="submit" type="submit">Kirim</button>
+          </form>
+          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap">
+            <!-- 15) Tombol kontak cepat -->
+            <a class="chip" href="mailto:yusuftmvan66@gmail.com"><i class="ri-mail-send-line"></i> Email</a>
+            <a class="chip" id="waAuto" target="_blank"><i class="ri-whatsapp-line"></i> WhatsApp Otomatis</a>
+          </div>
+          <hr style="border-color:var(--surface-2); margin:16px 0">
+          <!-- 18) Countdown Event -->
+          <div id="countdown" class="chip" title="Countdown ke event">⏳ <span id="cd-days">0</span>d <span id="cd-hours">0</span>j <span id="cd-mins">0</span>m <span id="cd-secs">0</span>d menuju Event: <strong id="cd-label">Launch Besar</strong></div>
+        </div>
+
+        <!-- 20) Mini AI Chatbot -->
+        <div class="section">
+          <h3>Mini AI Chat</h3>
+          <div class="chat">
+            <div id="chatLog" class="chat-log"></div>
+            <div class="chat-input">
+              <input id="chatText" placeholder="Tanya apa saja (cth: 12*13, tips, halo)">
+              <button id="sendBtn" class="chip"><i class="ri-send-plane-2-fill"></i> Kirim</button>
+            </div>
+          </div>
+          <small style="color:var(--muted)">*Chatbot lokal (tanpa server), bisa jawab sapaan, tips singkat, dan hitung matematika sederhana.</small>
+        </div>
+      </div>
+
+      <div class="footer">© <span id="year"></span>   <span style="color:var(--brand)"></span></div>
+    </div>
+  </div>
+
+  <!-- 6) Statistik Klik – Modal -->
+  <dialog id="statsModal" style="border:none; border-radius:18px; background:var(--bg2); color:var(--txt); padding:0; max-width:560px; width:96%">
+    <div style="padding:18px 18px 6px; display:flex; justify-content:space-between; align-items:center">
+      <strong><i class="ri-bar-chart-fill"></i> Statistik Klik</strong>
+      <button id="statsClose" class="chip"><i class="ri-close-line"></i> Tutup</button>
+    </div>
+    <div style="padding:0 18px 18px">
+      <table style="width:100%; border-collapse:collapse">
+        <thead>
+          <tr style="text-align:left"><th>Link</th><th>Klik</th></tr>
+        </thead>
+        <tbody id="statsRows"></tbody>
+      </table>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+        <button id="resetCounts" class="chip"><i class="ri-refresh-line"></i> Reset Count</button>
+        <button id="exportCounts" class="chip"><i class="ri-download-2-line"></i> Ekspor JSON</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 9) QR Code – Modal -->
+  <dialog id="qrModal" style="border:none; border-radius:18px; background:var(--bg2); color:var(--txt); padding:0; max-width:520px; width:96%">
+    <div style="padding:18px 18px 6px; display:flex; justify-content:space-between; align-items:center">
+      <strong><i class="ri-qr-code-line"></i> QR Code Generator</strong>
+      <button id="qrClose" class="chip"><i class="ri-close-line"></i> Tutup</button>
+    </div>
+    <div style="padding:0 18px 18px">
+      <label>Pilih tautan:</label>
+      <select id="qrSelect" style="width:100%; margin:8px 0; background:transparent; color:var(--txt); border:1px solid var(--surface-2); padding:10px; border-radius:12px"></select>
+      <div id="qrcode" style="display:flex; align-items:center; justify-content:center; padding:16px"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button id="qrDownload" class="chip"><i class="ri-download-2-line"></i> Unduh PNG</button>
+        <button id="qrOpenLink" class="chip" target="_blank"><i class="ri-external-link-line"></i> Buka Link</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 8) Music – Modal -->
+  <dialog id="musicModal" style="border:none; border-radius:18px; background:var(--bg2); color:var(--txt); padding:0; max-width:520px; width:96%">
+    <div style="padding:18px 18px 6px; display:flex; justify-content:space-between; align-items:center">
+      <strong><i class="ri-music-2-fill"></i> Pemutar Musik</strong>
+      <button id="musicClose" class="chip"><i class="ri-close-line"></i> Tutup</button>
+    </div>
+    <div style="padding:0 18px 18px; display:grid; gap:10px">
+      <audio id="player" controls preload="none" style="width:100%"></audio>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <input id="audioUrl" placeholder="Tempel URL file audio (.mp3)">
+        <button id="loadAudio" class="chip"><i class="ri-link-m"></i> Muat</button>
+        <button id="playAudio" class="chip"><i class="ri-play-fill"></i> Putar</button>
+        <button id="pauseAudio" class="chip"><i class="ri-pause-fill"></i> Jeda</button>
+      </div>
+      <small style="color:var(--muted)">Tip: simpan URL favorit Anda; pemutar akan mengingatnya.</small>
+    </div>
+  </dialog>
+
+  <script>
+    /* -------------------------------------------
+       0) Util Local Storage
+    --------------------------------------------*/
+    const LS = {
+      get(key, fallback){ try{ return JSON.parse(localStorage.getItem(key)) ?? fallback }catch{ return fallback } },
+      set(key, val){ localStorage.setItem(key, JSON.stringify(val)) }
+    }
+
+    /* -------------------------------------------
+       3) Background Particles simple
+    --------------------------------------------*/
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let W,H,particles=[];
+    function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight }
+    addEventListener('resize', resize); resize();
+    function spawn(n=80){
+      particles = Array.from({length:n}, ()=>({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        vx:(Math.random()-.5)*.6,
+        vy:(Math.random()-.5)*.6,
+        r: Math.random()*2 + .6,
+        a: Math.random()*.6 + .2
+      }))
+    }
+    spawn();
+    function step(){
+      ctx.clearRect(0,0,W,H);
+      for(const p of particles){
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<0||p.x>W) p.vx*=-1; if(p.y<0||p.y>H) p.vy*=-1;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(255,255,255,${p.a})`; ctx.fill();
+      }
+      requestAnimationFrame(step);
+    }
+    step();
+
+    /* -------------------------------------------
+       10) Loading Screen
+    --------------------------------------------*/
+    window.addEventListener('load', ()=>{
+      setTimeout(()=>document.getElementById('loading').style.display='none', 500);
+    });
+
+    /* -------------------------------------------
+       1) Dark / Light Toggle (ingat preferensi)
+    --------------------------------------------*/
+    const modeToggle=document.getElementById('modeToggle');
+    const modeIcon=document.getElementById('modeIcon');
+    function applyMode(){
+      const mode=LS.get('mode','light');
+      document.body.className = mode;
+      modeIcon.className = mode==='light' ? 'ri-sun-fill' : 'ri-moon-fill';
+    }
+    applyMode();
+    modeToggle.addEventListener('click',()=>{
+      const now = document.body.classList.contains('light') ? 'dark' : 'light';
+      LS.set('mode', now); applyMode();
+    });
+
+    /* -------------------------------------------
+       6) Counter klik per link + 7) Pengunjung
+    --------------------------------------------*/
+    const linkList=document.getElementById('linkList');
+    const counts=LS.get('clickCounts',{});
+    const views=LS.get('analytics',{firstVisit: Date.now(), pageViews:0});
+    views.pageViews++; LS.set('analytics', views);
+
+    for(const a of linkList.querySelectorAll('a.btn')){
+      const k=a.dataset.key; counts[k]=counts[k]||0; 
+      document.getElementById('count-'+k).textContent=counts[k];
+      a.addEventListener('click',()=>{ counts[k]++; LS.set('clickCounts',counts); document.getElementById('count-'+k).textContent=counts[k]; });
+    }
+
+    // 6) Stats modal
+    const statsModal=document.getElementById('statsModal');
+    document.getElementById('statsOpen').onclick=()=>{ renderStats(); statsModal.showModal(); }
+    document.getElementById('statsClose').onclick=()=>statsModal.close();
+    function renderStats(){
+      const tbody=document.getElementById('statsRows');
+      tbody.innerHTML='';
+      Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td style="padding:8px 6px; border-bottom:1px solid var(--surface-2)">${k}</td><td style="padding:8px 6px; border-bottom:1px solid var(--surface-2)">${v}</td>`;
+        tbody.appendChild(tr);
+      });
+      // Append simple pageview row
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td style="padding:8px 6px; color:var(--muted)">Halaman - PageViews</td><td style="padding:8px 6px">${views.pageViews}</td>`;
+      tbody.appendChild(tr);
+    }
+    document.getElementById('resetCounts').onclick=()=>{ localStorage.removeItem('clickCounts'); location.reload(); };
+    document.getElementById('exportCounts').onclick=()=>{
+      const data={counts, analytics: views};
+      const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download='stats-click.json'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    /* -------------------------------------------
+       9) QR Code Generator per link
+    --------------------------------------------*/
+    const qrModal=document.getElementById('qrModal');
+    const qrSelect=document.getElementById('qrSelect');
+    const qrDiv=document.getElementById('qrcode');
+    let qrInstance;
+    function populateLinks(){
+      qrSelect.innerHTML='';
+      for(const a of linkList.querySelectorAll('a.btn')){
+        const opt=document.createElement('option');
+        opt.value=a.href; opt.textContent=`${a.dataset.key} — ${a.href}`;
+        qrSelect.appendChild(opt);
+      }
+    }
+    function makeQR(){
+      qrDiv.innerHTML='';
+      qrInstance = new QRCode(qrDiv, { text: qrSelect.value, width: 220, height: 220 });
+    }
+    document.getElementById('qrOpen').onclick=()=>{ populateLinks(); makeQR(); qrModal.showModal(); }
+    document.getElementById('qrClose').onclick=()=>qrModal.close();
+    qrSelect.onchange=makeQR;
+    document.getElementById('qrOpenLink').onclick=()=>{ window.open(qrSelect.value,'_blank') };
+    document.getElementById('qrDownload').onclick=()=>{
+      const img=qrDiv.querySelector('img')||qrDiv.querySelector('canvas');
+      const data=img.src || img.toDataURL();
+      const a=document.createElement('a'); a.href=data; a.download='qrcode.png'; a.click();
+    }
+
+    /* -------------------------------------------
+       8) Music Player (ingat URL terakhir)
+    --------------------------------------------*/
+    const musicModal=document.getElementById('musicModal');
+    const audio=document.getElementById('player');
+    const audioUrl=document.getElementById('audioUrl');
+    const last=LS.get('audioUrl',''); if(last){ audio.src=last; audioUrl.value=last }
+    document.getElementById('musicOpen').onclick=()=>musicModal.showModal();
+    document.getElementById('musicClose').onclick=()=>musicModal.close();
+    document.getElementById('loadAudio').onclick=()=>{ audio.src=audioUrl.value; LS.set('audioUrl', audioUrl.value); };
+    document.getElementById('playAudio').onclick=()=>audio.play();
+    document.getElementById('pauseAudio').onclick=()=>audio.pause();
+
+    /* -------------------------------------------
+       14) Testimonial Slider
+    --------------------------------------------*/
+    const slides=document.getElementById('slides');
+    let idx=0; const total=slides.children.length;
+    function goto(i){ idx=(i+total)%total; slides.style.transform=`translateX(-${idx*100}%)` }
+    document.getElementById('prev').onclick=()=>goto(idx-1);
+    document.getElementById('next').onclick=()=>goto(idx+1);
+    setInterval(()=>goto(idx+1), 6000);
+
+    /* -------------------------------------------
+       19) Gallery Lightbox
+    --------------------------------------------*/
+    const lb=document.createElement('div'); lb.className='lightbox'; lb.innerHTML='<img alt="">'; document.body.appendChild(lb);
+    const lbImg=lb.querySelector('img');
+    document.getElementById('gallery').addEventListener('click',e=>{
+      if(e.target.tagName==='IMG'){ lbImg.src=e.target.src; lb.style.display='flex'; }
+    });
+    lb.addEventListener('click',()=> lb.style.display='none');
+
+    /* -------------------------------------------
+       16) Form + 17) WhatsApp Auto
+    --------------------------------------------*/
+    const form=document.getElementById('miniForm');
+    const waBtn=document.getElementById('waAuto');
+    const WA_NUMBER='6281234567890'; // ← ganti ke nomor WA Akang
+    function updateWaLink(data){
+      const text=encodeURIComponent(`Halo, saya ${data.nama} (email: ${data.email})\nKeperluan: ${data.tujuan}\nPesan: ${data.pesan||'-'}`);
+      waBtn.href=`https://wa.me/${WA_NUMBER}?text=${text}`;
+    }
+    form.addEventListener('input',()=>{
+      const data=Object.fromEntries(new FormData(form).entries());
+      updateWaLink(data);
+    });
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      const data=Object.fromEntries(new FormData(form).entries());
+      // Simpan ke localStorage (bisa diganti ke Firestore nanti)
+      const inbox=LS.get('inbox',[]); inbox.push({...data, ts: Date.now()}); LS.set('inbox', inbox);
+      updateWaLink(data);
+      alert('Terkirim! Tautan WA otomatis siap dibuka.');
+    });
+
+    /* -------------------------------------------
+       18) Countdown Event (atur tanggal & label)
+    --------------------------------------------*/
+    const eventDate = new Date('2025-12-31T23:59:59+07:00'); // Asia/Jakarta
+    document.getElementById('cd-label').textContent='Peluncuran 2025';
+    function pad(n){ return n.toString().padStart(2,'0') }
+    setInterval(()=>{
+      const now=new Date();
+      const diff=eventDate-now;
+      const d=Math.max(0, Math.floor(diff/86400000));
+      const h=Math.max(0, Math.floor(diff%86400000/3600000));
+      const m=Math.max(0, Math.floor(diff%3600000/60000));
+      const s=Math.max(0, Math.floor(diff%60000/1000));
+      document.getElementById('cd-days').textContent=d;
+      document.getElementById('cd-hours').textContent=pad(h);
+      document.getElementById('cd-mins').textContent=pad(m);
+      document.getElementById('cd-secs').textContent=pad(s);
+    }, 1000);
+
+    /* -------------------------------------------
+       20) Mini AI Chat – rule-based + kalkulator
+    --------------------------------------------*/
+    const logEl=document.getElementById('chatLog');
+    const inputEl=document.getElementById('chatText');
+    document.getElementById('sendBtn').onclick=send;
+    inputEl.addEventListener('keydown',e=>{ if(e.key==='Enter') send(); });
+
+    function addMsg(text, who='bot'){
+      const div=document.createElement('div'); div.className='msg '+(who==='me'?'me':'bot'); div.textContent=text; logEl.appendChild(div); logEl.scrollTop=logEl.scrollHeight;
+    }
+    addMsg('Halo! Aku Mini AI lokal. Coba ketik: "halo", "tips branding", atau operasi matematika seperti 12*13.');
+
+    function safeCalc(str){
+      // hanya izinkan angka, operator + - * / % ( ) . spasi
+      if(!/^[-+*/%(). 0-9]+$/.test(str)) return null;
+      try{ const res = Function('return ('+str+')')(); return Number.isFinite(res)? res : null }catch{ return null }
+    }
+
+    function send(){
+      const t=inputEl.value.trim(); if(!t) return; addMsg(t,'me'); inputEl.value='';
+      const low=t.toLowerCase();
+      // greet
+      if(/[hai|halo|hello|hey]/.test(low)) return setTimeout(()=>addMsg('Halo Akang! Siap bantu. Coba ketik "tips branding" atau hitung: 27*14.'), 300);
+      // tips
+      if(low.includes('tips')){
+        return setTimeout(()=>addMsg('Tips cepat: 1) Konsisten warna & font brand. 2) Buat CTA jelas pada 3-5 tombol utama. 3) Pantau klik dan optimalkan urutan link. 4) Gunakan QR untuk campaign offline.'), 300);
+      }
+      // math
+      const calc=safeCalc(low.replace(/,/,'.'));
+      if(calc!==null) return setTimeout(()=>addMsg('Hasilnya: '+calc), 300);
+      // default
+      setTimeout(()=>addMsg('Sip! Saya catat. Saat ini aku chatbot lokal—jawaban umum & perhitungan dasar bisa. Untuk AI lanjutan bisa dihubungkan ke API nanti. 😉'), 300);
+    }
+
+    /* -------------------------------------------
+       Misc – Tahun footer
+    --------------------------------------------*/
+    document.getElementById('year').textContent=new Date().getFullYear();
+
+    /* -------------------------------------------
+       7) (Opsional) Google Analytics – tempel ID di sini
+       // Contoh (nonaktif): gtag('config', 'G-XXXXXXX');
+    --------------------------------------------*/
+  </script>
+</body>
+</html>
